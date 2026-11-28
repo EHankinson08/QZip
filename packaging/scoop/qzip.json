@@ -1,12 +1,12 @@
 {
-    "version": "1.2.0",
+    "version": "1.2.1",
     "description": "Verified lossless compressor for CSVs, logs, JSON, source trees and SQLite (qze engine).",
     "homepage": "https://github.com/EHankinson08/QZip",
     "license": "GPL-3.0-or-later",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/EHankinson08/QZip/releases/download/v1.2.0/qze-1.2.0-windows-x86_64.exe#/qze.exe",
-            "hash": "13e52c441ed842f58921066486eb8cb9e618be72f16489636159686d7c594382"
+            "url": "https://github.com/EHankinson08/QZip/releases/download/v1.2.1/qze-1.2.1-windows-x86_64.exe#/qze.exe",
+            "hash": "bc93cd1970abd8277117f0a824fba57dae08aca04efd0ad938cc10ff77d63538"
         }
     },
     "bin": "qze.exe",

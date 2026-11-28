@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/EHankinson08/QZip/actions/workflows/ci.yml"><img src="https://github.com/EHankinson08/QZip/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/EHankinson08/QZip/releases/tag/v1.2.0"><img src="https://img.shields.io/github/v/release/EHankinson08/QZip?label=release" alt="Release v1.2.0"></a>
+  <a href="https://github.com/EHankinson08/QZip/releases/tag/v1.2.1"><img src="https://img.shields.io/github/v/release/EHankinson08/QZip?label=release" alt="Release v1.2.1"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License: GPL-3.0-or-later"></a>
   <img src="https://img.shields.io/badge/prebuilt-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey" alt="Prebuilt for Linux, macOS and Windows (x86-64 and arm64)">
 </p>
@@ -60,18 +60,18 @@ Pick one. Nothing needs an account, and nothing leaves your machine.
 
 **1. Download the engine (no compiler, no Python).** `qze` is the standalone Quick/Fast engine, about 1–1.5 MB, built
 by CI for five platforms and attached to every release with `SHA256SUMS`
-([v1.2.0](https://github.com/EHankinson08/QZip/releases/tag/v1.2.0)):
+([v1.2.1](https://github.com/EHankinson08/QZip/releases/tag/v1.2.1)):
 
 | platform | file |
 |---|---|
-| Linux x86-64 | `qze-1.2.0-linux-x86_64` |
-| Linux arm64 | `qze-1.2.0-linux-arm64` |
-| macOS Apple Silicon | `qze-1.2.0-macos-arm64` |
-| macOS Intel | `qze-1.2.0-macos-x86_64` |
-| Windows x64 | `qze-1.2.0-windows-x86_64.exe` |
+| Linux x86-64 | `qze-1.2.1-linux-x86_64` |
+| Linux arm64 | `qze-1.2.1-linux-arm64` |
+| macOS Apple Silicon | `qze-1.2.1-macos-arm64` |
+| macOS Intel | `qze-1.2.1-macos-x86_64` |
+| Windows x64 | `qze-1.2.1-windows-x86_64.exe` |
 
 ```bash
-V=1.2.0; F=qze-$V-linux-x86_64          # pick your file from the table
+V=1.2.1; F=qze-$V-linux-x86_64          # pick your file from the table
 curl -LO https://github.com/EHankinson08/QZip/releases/download/v$V/$F
 curl -LO https://github.com/EHankinson08/QZip/releases/download/v$V/SHA256SUMS
 grep " $F\$" SHA256SUMS | sha256sum -c # macOS: ... | shasum -a 256 -c
@@ -80,8 +80,8 @@ chmod +x $F && mv $F qze
 ./qze d data.csv.qze restored.csv        # every block carries a checksum; a damaged file is refused
 ```
 
-Windows (PowerShell): download the `.exe` and `SHA256SUMS`, compare `(Get-FileHash .\qze-1.2.0-windows-x86_64.exe).Hash`
-with the line in `SHA256SUMS`, then `.\qze-1.2.0-windows-x86_64.exe c -2 data.csv data.csv.qze`. On macOS, if
+Windows (PowerShell): download the `.exe` and `SHA256SUMS`, compare `(Get-FileHash .\qze-1.2.1-windows-x86_64.exe).Hash`
+with the line in `SHA256SUMS`, then `.\qze-1.2.1-windows-x86_64.exe c -2 data.csv data.csv.qze`. On macOS, if
 Gatekeeper blocks the unsigned binary, run `xattr -d com.apple.quarantine qze` once.
 
 **2. Install the full CLI and web app from a wheel (Python 3.9+).** The wheels on the release page carry every
@@ -89,7 +89,7 @@ engine prebuilt (`py3-none-<platform>`, one per OS/CPU), so `pip` does not compi
 
 ```bash
 python3 -m venv qz && . qz/bin/activate
-pip install https://github.com/EHankinson08/QZip/releases/download/v1.2.0/qzip-1.2.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+pip install https://github.com/EHankinson08/QZip/releases/download/v1.2.1/qzip-1.2.1-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
 qzip compress data.csv                   # Quick (default) -> data.csv.qz, decoded and sha256-checked before it is written
 qzip decompress data.csv.qz -o restored.csv
 qzip web                                 # local drag-and-drop app on http://127.0.0.1:5000

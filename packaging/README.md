@@ -32,7 +32,7 @@ company uses "qzip" as a brand, so confirm the name before the first upload.
 ```bash
 # from a fork of https://github.com/microsoft/winget-pkgs
 cp -r packaging/winget/manifests/e/EHankinson08 manifests/e/
-winget validate manifests/e/EHankinson08/QZip/1.2.0      # on Windows
+winget validate manifests/e/EHankinson08/QZip/1.2.1      # on Windows
 ```
 
 Open the PR from that fork. Microsoft's bots install the portable `.exe` in a sandbox before merging.
@@ -43,7 +43,7 @@ Open the PR from that fork. Microsoft's bots install the portable `.exe` in a sa
 git clone ssh://aur@aur.archlinux.org/qzip-bin.git && cd qzip-bin
 cp ../QZip/packaging/aur/PKGBUILD ../QZip/packaging/aur/.SRCINFO .
 makepkg -si                       # on Arch: builds and installs locally as a check
-makepkg --printsrcinfo > .SRCINFO && git add PKGBUILD .SRCINFO && git commit -m "qzip-bin 1.2.0" && git push
+makepkg --printsrcinfo > .SRCINFO && git add PKGBUILD .SRCINFO && git commit -m "qzip-bin 1.2.1" && git push
 ```
 
 ## macOS note
