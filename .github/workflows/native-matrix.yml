@@ -13,6 +13,12 @@ on:
   push:
     branches: [everyday]
   workflow_dispatch:
+  workflow_call:          # release.yml runs this on every v* tag
+    inputs:
+      bench:
+        description: run the per-platform benchmark step
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -84,6 +90,7 @@ jobs:
           python -m pip install -q -e .
           python tests/portable/smoke.py
       - name: Benchmark (speed / RAM / size per tier vs zstd / xz / brotli)
+        if: ${{ inputs.bench != false }}
         run: |
           python - <<'PY'
           import urllib.request, zipfile, io, os, sys

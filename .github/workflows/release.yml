@@ -1,0 +1,129 @@
+name: release
+
+# Push a tag like v1.2.1 (matching `version` in pyproject.toml) and this workflow:
+#   1. builds and tests the five-platform qze binaries and wheels (native-matrix.yml, benchmark step skipped),
+#   2. builds the sdist,
+#   3. writes SHA256SUMS and creates the GitHub release for the tag (notes = that version's CHANGELOG section),
+#      or adds/replaces the assets if the release already exists,
+#   4. publishes to PyPI with trusted publishing, only when the repository variable PYPI_PUBLISH is "true"
+#      (set it after the PyPI project and its trusted publisher are configured; see packaging/README.md).
+# To re-run for an existing tag: Actions > release > Run workflow, and pick the tag (not a branch) as the ref.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - id: v
+        name: Tag must match pyproject.toml and qzip/__init__.py
+        run: |
+          [ "${{ github.ref_type }}" = tag ] || { echo "::error::run this workflow on a tag"; exit 1; }
+          TAG="${{ github.ref_name }}"
+          V=$(python3 -c "import re;print(re.search(r'^version = \"([^\"]+)\"', open('pyproject.toml').read(), re.M).group(1))")
+          I=$(python3 -c "import re;print(re.search(r'__version__ = \"([^\"]+)\"', open('qzip/__init__.py').read()).group(1))")
+          echo "tag=$TAG pyproject=$V package=$I"
+          [ "$TAG" = "v$V" ] && [ "$V" = "$I" ] || { echo "::error::tag $TAG does not match version $V / $I"; exit 1; }
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"; echo "version=$V" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    uses: ./.github/workflows/native-matrix.yml
+    with:
+      bench: false
+
+  sdist:
+    needs: check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.check.outputs.tag }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build and check the sdist
+        run: |
+          python -m pip install -q build twine
+          QZIP_SKIP_NATIVE_BUILD=1 python -m build --sdist -o dist .
+          python -m twine check dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdist
+          path: dist/*.tar.gz
+
+  publish-github:
+    needs: [check, build, sdist]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.check.outputs.tag }}
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+      - name: Collect assets and write SHA256SUMS
+        run: |
+          mkdir -p assets
+          find art -type f \( -name 'qze-*' -o -name '*.whl' -o -name 'qzip-*.tar.gz' \) -exec cp {} assets/ \;
+          cd assets && ls -l
+          n_qze=$(ls qze-* | wc -l); n_whl=$(ls *.whl | wc -l)
+          [ "$n_qze" = 5 ] && [ "$n_whl" = 5 ] || { echo "::error::expected 5 qze binaries and 5 wheels, got $n_qze and $n_whl"; exit 1; }
+          sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - name: Release notes from CHANGELOG.md
+        run: |
+          V=${{ needs.check.outputs.version }}
+          awk -v v="$V" '/^## v/{p = index($0, "## v" v " ") == 1} p' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "QZip v$V" > notes.md
+          printf '\n**Verify a download:** `grep " FILE$" SHA256SUMS | sha256sum -c` (macOS: `shasum -a 256 -c`).\n' >> notes.md
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          T=${{ needs.check.outputs.tag }}
+          if gh release view "$T" >/dev/null 2>&1; then
+            gh release upload "$T" assets/* --clobber
+          else
+            gh release create "$T" assets/* --title "QZip $T" --notes-file notes.md --verify-tag
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pypi-dist
+          path: |
+            assets/*.whl
+            assets/*.tar.gz
+
+  publish-pypi:
+    needs: publish-github
+    if: ${{ vars.PYPI_PUBLISH == 'true' }}
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/qzip/
+    permissions:
+      id-token: write      # trusted publishing, no API token stored in the repo
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pypi-dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist

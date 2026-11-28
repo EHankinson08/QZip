@@ -1,0 +1,22 @@
+# Maintainer: Elliott Hankinson <EHankinson08 at users dot noreply dot github dot com>
+pkgname=qzip-bin
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Verified lossless compressor for CSVs, logs, JSON, source trees and SQLite (qze engine, prebuilt)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/EHankinson08/QZip"
+license=('GPL-3.0-or-later')
+depends=('glibc')
+provides=('qze')
+conflicts=('qze')
+source=("LICENSE-$pkgver::https://raw.githubusercontent.com/EHankinson08/QZip/v$pkgver/LICENSE")
+source_x86_64=("qze-$pkgver-x86_64::https://github.com/EHankinson08/QZip/releases/download/v$pkgver/qze-$pkgver-linux-x86_64")
+source_aarch64=("qze-$pkgver-aarch64::https://github.com/EHankinson08/QZip/releases/download/v$pkgver/qze-$pkgver-linux-arm64")
+sha256sums=('c135dfba4ada3b31923e1182d1adf1a6d228d64bcd20e635643607b5993f3913')
+sha256sums_x86_64=('65f88a4063a46108cd3d606503bed7f44a309824e5eeb0bf824a2bf1a4a3f378')
+sha256sums_aarch64=('a02216c73b1adf75864a4576b0c98a5c8a150e8464299080ba275e49119e348e')
+
+package() {
+  install -Dm755 "qze-$pkgver-$CARCH" "$pkgdir/usr/bin/qze"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

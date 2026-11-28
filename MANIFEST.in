@@ -1,0 +1,13 @@
+# sdist: everything `pip install qzip-<version>.tar.gz` needs to build the native engines (see setup.py).
+include README.md CHANGELOG.md LICENSE NOTICE PATENTS.md THIRD_PARTY_NOTICES.md SECURITY.md
+include Makefile setup.py requirements.txt run_local.sh
+graft src
+graft webapp
+graft qzip
+prune src/native/obj
+prune src/qzcore/.obj
+prune src/qzcore/out
+exclude src/native/qze src/native/qzmf src/native/qzcm src/native/qtyp src/native/qzlpaq src/native/libqznative.so
+exclude src/native/qze.bak src/native/everyday/qze src/native/everyday/qze-a64
+exclude src/qzcore/qzc src/qzcore/qzc2 src/qzcore/qzb src/qzcore/qtyp src/qzcore/qzs src/qzcore/qzm
+global-exclude *.o *.so *.pyc *.exe __pycache__

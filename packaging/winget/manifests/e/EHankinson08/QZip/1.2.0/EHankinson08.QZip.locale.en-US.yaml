@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+PackageIdentifier: EHankinson08.QZip
+PackageVersion: 1.2.0
+PackageLocale: en-US
+Publisher: Elliott Hankinson
+PublisherUrl: https://github.com/EHankinson08
+PackageName: QZip
+PackageUrl: https://github.com/EHankinson08/QZip
+License: GPL-3.0-or-later
+LicenseUrl: https://github.com/EHankinson08/QZip/blob/main/LICENSE
+ShortDescription: Verified lossless compressor for CSVs, logs, JSON, source trees and SQLite.
+Description: |-
+  qze is the standalone engine of QZip (Quick Zip). `qze c -2 in out` compresses with Quick, `qze c -1` with Fast,
+  and `qze d in out` decompresses; every block carries a checksum.
+Moniker: qze
+Tags:
+  - compression
+  - compressor
+  - csv
+  - logs
+  - archive
+ReleaseNotesUrl: https://github.com/EHankinson08/QZip/releases/tag/v1.2.0
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0
