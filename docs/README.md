@@ -2,6 +2,8 @@
 
 | document | what's in it |
 |---|---|
+| [USE-WHEN.md](USE-WHEN.md) | which mode to use for CSVs, logs, JSON, source trees and SQLite, and when to use something else |
+| [../REPRODUCE.md](../REPRODUCE.md) | one-command benchmark kit and how to share your results |
 | [USAGE.md](USAGE.md) | CLI and modes, the web app, configuration, the `.qz` container, default-engine results in detail, when not to use QZip |
 | [BENCHMARKS.md](BENCHMARKS.md) | methodology and full results for QZip's own engines (`--max`): enwik8/9, logs, CSVs, NIfTI, with charts |
 | [../bench/LAUNCH_FACTS.md](../bench/LAUNCH_FACTS.md) | every headline number with its source and caveats |

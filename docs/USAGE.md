@@ -5,8 +5,9 @@ full default-engine results.
 
 ## CLI and modes
 ```bash
-pip install -e . && make native
-qzip compress  data.csv                 # -> data.csv.qz   (default engine; -o out)
+pip install -e . && make native          # or a release wheel / prebuilt qze, see the README Quick start
+qzip compress  data.csv                 # -> data.csv.qz   (Quick, the default since v1.1; -o out)
+qzip compress  --classic data.csv       # Classic: the v1.0 engine (mcm fork + QZip models), smaller on text/CSVs, ~2 MB/s
 qzip compress  --max data.csv -o data.max.qz  # QZip's own x18 / qzs codecs: smallest on some files, 3x+ slower
 qzip decompress data.csv.qz -o out.csv  # sha256-checked (default output data.csv; -f to overwrite)
 qzip verify    data.csv.qz data.csv     # decodes and compares with the original
@@ -99,8 +100,23 @@ byte-exact round trip (cmp). Times are compress / decompress wall seconds, RAM i
 ![enwik9 size vs compress time](charts/enwik9_size_vs_time.png)
 
 ## When not to use QZip
-- **Ordinary images (JPEG/PNG/photos):** QZip does not compress them losslessly (output is about the
-  original size). Use JPEG XL (`cjxl --lossless_jpeg=1` for JPEG), WebP/JXL lossless for graphics, AVIF/JXL lossy.
-- **Generic text, most logs:** before Nov 2026 zstd/xz/brotli were better; the default engine (context mixing) now
-  beats them by a wide margin, at context-mixing speed (~2 MB/s).
-- **RL-neural log path** (flag `0x80`): needs a ~12.8 GB external model; never shipped.
+
+Numbers are from [`everyday_pareto.jsonl`](everyday_pareto.jsonl) (14-file mix, 8 threads, sha256-verified) unless
+another source is named. The full guide, including when QZip *is* the right tool, is [USE-WHEN.md](USE-WHEN.md).
+
+- **You need the fastest compression or decompression.** zstd -3 -T8 compressed the 14-file mix at 764.6 MB/s and
+  decompressed it at 1,029.7 MB/s; Quick (the default) ran at 17.5 / 134.8 MB/s. `--fast` gets closer
+  (390.8 / 1,005.2 MB/s) but is still not faster than zstd -3 -T8.
+- **Already-compressed files.** Ordinary images (JPEG/PNG/photos) are not compressed losslessly (output is about the
+  original size); use JPEG XL (`cjxl --lossless_jpeg=1` for JPEG) or WebP/JXL lossless for graphics. PDFs gain
+  almost nothing: paper.pdf was 1,029,021 B with Quick vs 1,034,916 B with xz -6.
+- **Small RAM and big source tarballs.** Quick peaked at 2,771 MB on the CPython 3.12.7 tarball (600.3 MB at most on the
+  other 13 files). Classic needs about 6 GB on enwik8 ([README](../README.md#classic---classic-the-v10-default)).
+- **Recipients without QZip.** `.qz` and `.qze` files need QZip to open. v1.2.0 reads every v1.1.0 file, but v1.1.0
+  cannot read some v1.2.0 streams ([CHANGELOG](../CHANGELOG.md)).
+- **Classic or `--max` for files you reopen often.** Context mixing decodes as slowly as it encodes (about 44 s each
+  way for enwik8 with Classic); keep them for archives.
+- **The RL-neural log path** (container flag `0x80`) needs a ~12.8 GB external model and was never shipped.
+
+Logs and text used to be on this list. Since v1.1, Quick is smaller than xz -6 and 7z -mx5 on every log, CSV and JSON
+file in the mix and faster to compress than both (see [USE-WHEN.md](USE-WHEN.md)).

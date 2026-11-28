@@ -12,6 +12,8 @@ fi
 # native codecs: default engine qzmf (mcm fork), x18 qzc2 / qzs / qzb, libbsc helpers
 if [ ! -f src/native/libqznative.so ] || [ ! -x src/qzcore/qzc2 ] || [ ! -x src/native/qzmf ]; then
   echo "[qzip] building the native codecs (about 1 minute)..."
-  make native >/dev/null 2>&1 || { echo "[qzip] native build failed (need g++/gcc, make, an x86-64 AVX2 CPU): run 'make native' to see why" >&2; exit 1; }
+  make native >/dev/null 2>&1 || make native ARCH=portable >/dev/null 2>&1 || {
+    echo "[qzip] native build failed (need a C/C++ compiler and make): run 'make native ARCH=portable' to see why," >&2
+    echo "[qzip] or use a prebuilt wheel from https://github.com/EHankinson08/QZip/releases" >&2; exit 1; }
 fi
 exec .venv/bin/python -m qzip.web "$@"

@@ -9,11 +9,12 @@
   <a href="https://github.com/EHankinson08/QZip/actions/workflows/ci.yml"><img src="https://github.com/EHankinson08/QZip/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/EHankinson08/QZip/releases/tag/v1.2.0"><img src="https://img.shields.io/github/v/release/EHankinson08/QZip?label=release" alt="Release v1.2.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License: GPL-3.0-or-later"></a>
-  <img src="https://img.shields.io/badge/platform-Linux%20x86--64%20(AVX2)-lightgrey" alt="Platform: Linux x86-64 with AVX2">
+  <img src="https://img.shields.io/badge/prebuilt-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey" alt="Prebuilt for Linux, macOS and Windows (x86-64 and arm64)">
 </p>
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
+  <a href="docs/USE-WHEN.md">When to use it</a> ·
   <a href="#benchmarks">Benchmarks</a> ·
   <a href="#medical-imaging-nifti">Medical imaging</a> ·
   <a href="#how-it-works">How it works</a> ·
@@ -55,28 +56,63 @@ It ships as a CLI and a local web app, runs entirely on your machine, and never 
 
 ## Quick start
 
+Pick one. Nothing needs an account, and nothing leaves your machine.
+
+**1. Download the engine (no compiler, no Python).** `qze` is the standalone Quick/Fast engine, about 1–1.5 MB, built
+by CI for five platforms and attached to every release with `SHA256SUMS`
+([v1.2.0](https://github.com/EHankinson08/QZip/releases/tag/v1.2.0)):
+
+| platform | file |
+|---|---|
+| Linux x86-64 | `qze-1.2.0-linux-x86_64` |
+| Linux arm64 | `qze-1.2.0-linux-arm64` |
+| macOS Apple Silicon | `qze-1.2.0-macos-arm64` |
+| macOS Intel | `qze-1.2.0-macos-x86_64` |
+| Windows x64 | `qze-1.2.0-windows-x86_64.exe` |
+
+```bash
+V=1.2.0; F=qze-$V-linux-x86_64          # pick your file from the table
+curl -LO https://github.com/EHankinson08/QZip/releases/download/v$V/$F
+curl -LO https://github.com/EHankinson08/QZip/releases/download/v$V/SHA256SUMS
+grep " $F\$" SHA256SUMS | sha256sum -c # macOS: ... | shasum -a 256 -c
+chmod +x $F && mv $F qze
+./qze c -2 data.csv data.csv.qze         # Quick (-1 = Fast)
+./qze d data.csv.qze restored.csv        # every block carries a checksum; a damaged file is refused
+```
+
+Windows (PowerShell): download the `.exe` and `SHA256SUMS`, compare `(Get-FileHash .\qze-1.2.0-windows-x86_64.exe).Hash`
+with the line in `SHA256SUMS`, then `.\qze-1.2.0-windows-x86_64.exe c -2 data.csv data.csv.qze`. On macOS, if
+Gatekeeper blocks the unsigned binary, run `xattr -d com.apple.quarantine qze` once.
+
+**2. Install the full CLI and web app from a wheel (Python 3.9+).** The wheels on the release page carry every
+engine prebuilt (`py3-none-<platform>`, one per OS/CPU), so `pip` does not compile anything:
+
+```bash
+python3 -m venv qz && . qz/bin/activate
+pip install https://github.com/EHankinson08/QZip/releases/download/v1.2.0/qzip-1.2.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+qzip compress data.csv                   # Quick (default) -> data.csv.qz, decoded and sha256-checked before it is written
+qzip decompress data.csv.qz -o restored.csv
+qzip web                                 # local drag-and-drop app on http://127.0.0.1:5000
+```
+
+Swap in the wheel for your platform: `macosx_11_0_arm64`, `macosx_11_0_x86_64`,
+`manylinux_2_17_aarch64.manylinux2014_aarch64` or `win_amd64`. Verify it against `SHA256SUMS` the same way.
+
+**3. Build from source** (any OS with a C/C++ compiler, make and Python 3.9+):
+
 ```bash
 git clone https://github.com/EHankinson08/QZip.git && cd QZip
-./run_local.sh                       # first run: venv + native build (~1–2 min), then the web app on http://127.0.0.1:5000
-.venv/bin/qzip compress data.csv     # in a second terminal: Quick (default) writes data.csv.qz, verified
+./run_local.sh                           # first run: venv + native build (~1–2 min), then the web app
+.venv/bin/qzip compress data.csv
 ```
 
-Get the file back with `.venv/bin/qzip decompress data.csv.qz -o restored.csv`, or drop the `.qz` on the web app.
+`make native` builds for the CPU it runs on; `make native ARCH=portable` makes the same streams without AVX2 (that
+is how the release binaries for arm64, macOS and Windows are built). Docker:
+`docker build -t qzip . && docker run --rm -p 127.0.0.1:5000:5000 qzip`.
 
-**Requirements:** Linux on x86-64 with AVX2, Python 3.9+, gcc/g++ 13+ and make.
-
-<details>
-<summary>Manual install and Docker</summary>
-
-```bash
-python3 -m venv .venv && . .venv/bin/activate
-pip install -e .          # small default install: numpy, zstandard, Flask, FastAPI (no torch)
-make native               # builds the native codecs with the exact flags that were benchmarked
-qzip web                  # local web app on http://127.0.0.1:5000
-```
-
-Docker: `docker build -t qzip . && docker run --rm -p 127.0.0.1:5000:5000 qzip`
-</details>
+`.qze` files (from `qze`) and `.qz` files (from `qzip` and the web app) are different containers: decode `.qze` with
+`qze d` and `.qz` with `qzip decompress` or the web app. Not sure QZip fits your data? See
+[When to use QZip](docs/USE-WHEN.md), and [REPRODUCE.md](REPRODUCE.md) to check the numbers on your own machine.
 
 ### CLI
 
@@ -151,6 +187,44 @@ Per file (compressed bytes · compress wall time):
 Method: Linux x86-64 VM, 8 threads (`-T 8` / `-mmt8` where the tool supports it), `nice 19` + `ionice -c3`, one job
 at a time, 24–25 Nov 2026 (America/Chicago). Every row is a sha256-verified round trip. Raw rows:
 [`docs/everyday_pareto.jsonl`](docs/everyday_pareto.jsonl); more in [docs/EVERYDAY.md](docs/EVERYDAY.md).
+
+### Everyday settings (zstd -3, xz -6, 7-Zip default, brotli -5)
+
+Most people never pass `-19` or `-mx9`. The same 14-file run above also measured each tool at its everyday setting,
+so here is Quick and Fast against those. Rows come straight from
+[`docs/everyday_pareto.jsonl`](docs/everyday_pareto.jsonl) (rendered by `bench/everyday/everyday_settings.py`); every
+row is a sha256-verified round trip.
+
+| 719 MB mix (14 files) | total size | ratio | compress | decompress | peak RAM |
+|---|---:|---:|---:|---:|---:|
+| **QZip Quick** (`qze -2`, 8 threads) | **97,454,666 B** | **7.38** | 17.5 MB/s | 134.8 MB/s | 2,771 MB |
+| **QZip Fast** (`qze -1`, 8 threads) | 144,464,120 B | 4.98 | 390.8 MB/s | 1,005.2 MB/s | 193 MB |
+| zstd -3 (default, 1 thread) | 159,298,197 B | 4.51 | 278.9 MB/s | 1,016.6 MB/s | 43 MB |
+| zstd -3 -T8 | 159,298,197 B | 4.51 | 764.6 MB/s | 1,029.7 MB/s | 126 MB |
+| xz -6 (default, 1 thread) | 113,473,496 B | 6.33 | 2.6 MB/s | 167.9 MB/s | 97 MB |
+| xz -6 -T8 | 114,312,640 B | 6.29 | 6.4 MB/s | 301.6 MB/s | 557 MB |
+| 7z -mx5 (default, 8 threads) | 114,605,197 B | 6.27 | 4.0 MB/s | 144.4 MB/s | 384 MB |
+| brotli -5 | 137,278,161 B | 5.24 | 45.4 MB/s | 443.1 MB/s | 94 MB |
+| lz4 (default) | 253,439,358 B | 2.84 | 827.1 MB/s | 1,220.3 MB/s | 46 MB |
+
+By file type (compressed bytes · summed compress time):
+
+| group | input | **Quick** | zstd -3 | xz -6 | 7z -mx5 | Quick is smaller than zstd -3 / xz -6 / 7z -mx5 by |
+|---|---:|---:|---:|---:|---:|---|
+| CSVs (3 files) | 182.1 MB | **18,538,174 · 6.96 s** | 37,755,658 · 0.68 s | 24,873,040 · 85.05 s | 26,354,190 · 58.78 s | 50.9% / 25.5% / 29.7% |
+| logs (3 files) | 137.5 MB | **4,083,546 · 2.28 s** | 10,687,147 · 0.24 s | 7,509,588 · 28.99 s | 8,413,544 · 10.11 s | 61.8% / 45.6% / 51.5% |
+| JSON (1 file) | 67.1 MB | **4,012,606 · 1.34 s** | 6,688,330 · 0.13 s | 4,656,412 · 10.91 s | 4,500,929 · 6.42 s | 40.0% / 13.8% / 10.8% |
+| source tarballs (2 files) | 132.3 MB | **25,326,085 · 16.73 s** | 34,032,550 · 0.54 s | 26,180,380 · 41.11 s | 26,038,106 · 24.18 s | 25.6% / 3.3% / 2.7% |
+| SQLite (1 file) | 24.7 MB | **5,297,382 · 0.70 s** | 10,351,360 · 0.12 s | 5,552,396 · 8.03 s | 5,545,581 · 2.89 s | 48.8% / 4.6% / 4.5% |
+
+- **zstd -3 is much faster to compress** (0.9–2.6 s for the whole mix vs Quick's 41 s) and decompresses about 7×
+  faster. Quick is the choice when size matters more than that; Fast is 9.3% smaller than zstd -3 on the mix at
+  zstd-class speed, but not faster than `zstd -3 -T8`.
+- **Against xz -6 and 7-Zip's default, Quick is smaller and faster to compress on every group above.** The margin is
+  big on CSVs and logs and small on source tarballs and SQLite.
+- **gzip -6 was not in this run.** `bench/reproduce.sh` now includes it; see [REPRODUCE.md](REPRODUCE.md).
+- Same machine and method as the table above (Linux x86-64 VM, 8 threads where the tool supports it,
+  24–25 Nov 2026). Which mode to use for which data: [docs/USE-WHEN.md](docs/USE-WHEN.md).
 
 ### Silesia and Loghub (v1.2)
 
