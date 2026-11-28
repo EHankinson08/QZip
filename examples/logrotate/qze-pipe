@@ -1,0 +1,15 @@
+#!/bin/sh
+# stdin -> stdout wrapper around the standalone qze engine, for tools that pipe (logrotate, tar -I, ...).
+#   qze-pipe          compress   (Quick, qze c -2)
+#   qze-pipe -d       decompress (also accepts "d")
+# QZE (env) points at the qze binary; default: qze on PATH.
+set -eu
+QZE=${QZE:-qze}
+t=$(mktemp -d "${TMPDIR:-/tmp}/qze-pipe.XXXXXX")
+trap 'rm -rf "$t"' EXIT INT TERM
+cat > "$t/in"
+case "${1:-c}" in
+  -d|d|--decompress) "$QZE" d "$t/in" "$t/out" ;;
+  *)                 "$QZE" c -2 "$t/in" "$t/out" >/dev/null 2>&1 ;;
+esac
+cat "$t/out"

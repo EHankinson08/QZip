@@ -1,0 +1,15 @@
+# Example logrotate stanza: rotate daily, keep 30, compress rotated logs with QZip Quick.
+# Install: copy qze-pipe to /usr/local/bin (and a qze binary on PATH, or set QZE in the script), then put this file
+# in /etc/logrotate.d/ with your own path. Test with:  logrotate -d /etc/logrotate.d/qzip
+/var/log/myapp/*.log {
+    daily
+    rotate 30
+    missingok
+    notifempty
+    compress
+    delaycompress
+    compresscmd /usr/local/bin/qze-pipe
+    compressoptions c
+    uncompresscmd /usr/local/bin/qze-pipe
+    compressext .qze
+}
