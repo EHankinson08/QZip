@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""QZip everyday benchmark: QZip tiers vs zstd / xz / brotli / lz4, byte-exact checked.
+"""QZip everyday benchmark: QZip tiers vs zstd / xz / 7z / brotli / gzip / lz4, byte-exact checked.
 
   python3 bench/everyday/bench.py [--codecs a,b,...] [--threads 8] [--out results.jsonl] FILE...
 
 Every codec is run as its own process (CLI), so the numbers are what a user sees: wall-clock compress and
 decompress time (MB/s = input MB / s, 1 MB = 10^6 B), peak RSS of each process (wait4 ru_maxrss), compressed
 size, and a sha256 check of the round trip. Files are read once before timing so the page cache is warm.
-Needs: zstd, xz, brotli, lz4, 7z on PATH (apt/brew install zstd xz-utils brotli lz4) and `make native` (QZip
+Needs: zstd, xz, brotli, lz4, 7z, gzip on PATH (apt/brew install zstd xz-utils brotli lz4) and `make native` (QZip
 binaries); missing tools are skipped. Results append as JSON lines; bench/everyday/table.py renders them.
 """
 import argparse, hashlib, json, os, platform, shlex, shutil, subprocess, sys, tempfile, time
@@ -44,6 +44,7 @@ def codecs(T):
         "zstd-19-long":   (["zstd", "-q", "-f", "-19", "--long=27", f"-T{T}", "{i}", "-o", "{o}"], ["zstd", "-q", "-f", "-d", "--long=27", "{o}", "-o", "{r}"]),
         # stdout codecs: argv has no {o}/{r}, so run() writes the process stdout to that path.
         # (A shell `> {o}` breaks on Windows/MSYS2, where tempfile paths contain backslashes.)
+        "gzip-6":         (["gzip", "-6", "-c", "{i}"], ["gzip", "-d", "-c", "{o}"]),
         "xz-6":           (["xz", "-6", "-T1", "-c", "{i}"], ["xz", "-d", "-c", "{o}"]),
         "xz-6-T":         (["xz", "-6", f"-T{T}", "-c", "{i}"], ["xz", "-d", f"-T{T}", "-c", "{o}"]),
         "7z-5":           (["7z", "a", "-bd", "-bso0", "-bsp0", "-t7z", "-mx=5", f"-mmt={T}", "{o}.7z", "{i}"],

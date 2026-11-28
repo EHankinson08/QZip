@@ -1,0 +1,58 @@
+name: Benchmark result
+description: Share a QZip run on your machine or your data (wins and losses both welcome)
+title: "Benchmark: <data> on <CPU>"
+labels: [benchmark]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for running QZip. `bash bench/reproduce.sh` (see REPRODUCE.md) writes a `.jsonl` and a `.md` table;
+        paste the table below and attach the `.jsonl`. For your own files, `python3 bench/everyday/bench.py FILE...`
+        or `qzip bench FILE` works too.
+  - type: input
+    id: version
+    attributes:
+      label: QZip version and engine
+      description: e.g. v1.2.0, prebuilt qze-1.2.0-linux-x86_64, or a commit SHA and `make native`
+    validations:
+      required: true
+  - type: input
+    id: machine
+    attributes:
+      label: Machine
+      description: CPU, cores/threads used, RAM, OS
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      description: e.g. bash bench/reproduce.sh --groups loghub --threads 8
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Data
+      description: Public corpus groups, or what your own files are (type, size; a link if public)
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Results table
+      description: Paste the generated .md table (size, compress/decompress speed, RAM, round trip)
+      render: markdown
+    validations:
+      required: true
+  - type: checkboxes
+    id: roundtrip
+    attributes:
+      label: Round trip
+      options:
+        - label: Every QZip row says `ok` (sha256 round trip)
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything surprising, slower than expected, or where QZip lost
