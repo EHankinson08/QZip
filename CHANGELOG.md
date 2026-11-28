@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.2.1 (2026-11-28): docs, reproduce kit, Python API and packaging
+
+No engine or format changes. v1.2.1 reads and writes the same streams as v1.2.0.
+
+* **When to use it.** New guide in `docs/USE-WHEN.md`, plus an everyday-settings table in the README (Quick and Fast vs zstd -3, xz -6, 7-Zip default and brotli -5) drawn from `docs/everyday_pareto.jsonl`. Every figure is cited. The README quick start now leads with the prebuilt release binaries (SHA256SUMS verify) and the pip wheel.
+* **Reproduce kit.** `bench/reproduce.sh` fetches the mix, Loghub and Silesia corpora (checksums in `bench/reproduce/SHA256SUMS`) and reruns the everyday comparison. `REPRODUCE.md` and a GitHub issue form are there for outside results.
+* **Python API.** `qzip.compress_bytes` / `qzip.decompress_bytes` return and read standard `.qz` containers. Examples cover a pandas CSV round trip, a logrotate `compresscmd`, and Hugging Face dataset packaging.
+* **Release and packaging.** Pushing a `v*` tag builds the five `qze` binaries and five wheels, writes SHA256SUMS and attaches them to the GitHub release. Homebrew, Scoop, winget and AUR manifests live in `packaging/`.
+* **Benchmark label cleanup.** The host field in `docs/everyday_pareto.jsonl` is now the neutral label `bench-vm`. Measured numbers are unchanged.
+
 ## v1.2.0 (2026-11-26): Quick wins Silesia and Loghub
 
 **Quick is smallest on all 24 files** of an independent Silesia + Loghub benchmark, and
