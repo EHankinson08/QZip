@@ -1,0 +1,535 @@
+diff -rN '--unified=0' a/src/cmx_meas.h b/src/cmx_meas.h
+--- a/src/cmx_meas.h	2026-12-01 09:36:42.243239172 -0700
++++ b/src/cmx_meas.h	2026-12-01 09:36:42.319236209 -0700
+@@ -17,5 +17,11 @@
+-inline long long g_log_every = 0;   // CMX_LOG_EVERY: CMX line every N coder bytes (0 = off)
+-inline long long g_stop_at = 0;     // CMX_STOP_AT: stop after N coder bytes (0 = never)
+-inline int g_bytecost = 0;          // CMX_BYTECOST: per-byte code length dump ./bytecost.f32
+-inline int g_tfoff = 0;             // CMX_TFOFF: 1 transformer row off, 2 also BITLSTM's transformer state
+-inline int g_semoff = 0;            // CMX_SEMCACHE_OFF: SEMCACHE abstains at every byte
++#define PSLIM_KNOB(T, n, v) constexpr T n = (T)(v)
++constexpr int kEntrySkN = 2;
++constexpr int kEntrySk2Use = 3;
++constexpr int kEntryFwFirst = 4;
++constexpr long long kEntryBitlSeq = 0;
++
++PSLIM_KNOB(long long, g_log_every, 0);   // CMX_LOG_EVERY: CMX line every N coder bytes (0 = off)
++PSLIM_KNOB(long long, g_stop_at, 0);     // CMX_STOP_AT: stop after N coder bytes (0 = never)
++PSLIM_KNOB(int, g_bytecost, 0);          // CMX_BYTECOST: per-byte code length dump ./bytecost.f32
++PSLIM_KNOB(int, g_tfoff, 0);             // CMX_TFOFF: 1 transformer row off, 2 also BITLSTM's transformer state
++PSLIM_KNOB(int, g_semoff, 0);            // CMX_SEMCACHE_OFF: SEMCACHE abstains at every byte
+@@ -26 +32 @@
+-inline int g_at_n = 0, g_pages_n = 0;
++constexpr int g_at_n = 0, g_pages_n = 0;
+@@ -33,3 +39,3 @@
+-inline int g_mixrow = 0;
+-inline unsigned long long g_mix_limit = 10000;
+-inline int g_mixtel = 0;            // CMX_MIXTEL=1: fallback-row bits per layer-0 mixer (zero-byte telemetry)
++PSLIM_KNOB(int, g_mixrow, 0);
++PSLIM_KNOB(unsigned long long, g_mix_limit, 10000);
++PSLIM_KNOB(int, g_mixtel, 0);            // CMX_MIXTEL=1: fallback-row bits per layer-0 mixer (zero-byte telemetry)
+@@ -40,2 +46,2 @@
+-inline int g_rowdecay = 0;
+-inline uint32_t g_rd_epoch = 0;
++PSLIM_KNOB(int, g_rowdecay, 0);
++constexpr uint32_t g_rd_epoch = 0;
+@@ -46,3 +52,3 @@
+-inline unsigned long long g_fx_deccode = 448131719ULL;
+-inline unsigned long long g_fx_verb = 451531986ULL;
+-inline unsigned long long g_fx_apm_off = 0;
++PSLIM_KNOB(unsigned long long, g_fx_deccode, 448131719ULL);
++PSLIM_KNOB(unsigned long long, g_fx_verb, 451531986ULL);
++PSLIM_KNOB(unsigned long long, g_fx_apm_off, 0);
+@@ -51,2 +57,2 @@
+-inline float g_skip0 = 0.0f, g_skip1 = 0.0f;
+-inline bool g_skip_on = false;
++constexpr float g_skip0 = 0.0f, g_skip1 = 0.0f;
++PSLIM_KNOB(bool, g_skip_on, false);
+@@ -54 +60 @@
+-inline int g_skip_from = 0;
++PSLIM_KNOB(int, g_skip_from, 0);
+@@ -59,2 +65,2 @@
+-inline float g_z3_mul = 1.0f;
+-inline bool g_z3_on = false;
++PSLIM_KNOB(float, g_z3_mul, 1.0f);
++constexpr bool g_z3_on = false;
+@@ -65 +71 @@
+-inline int g_zvar = 0;
++PSLIM_KNOB(int, g_zvar, 0);
+@@ -69 +75 @@
+-inline long long g_bitl_seq = 1024;
++PSLIM_KNOB(long long, g_bitl_seq, kEntryBitlSeq);
+@@ -74,4 +80,4 @@
+-inline int g_fx_ka = 1000;
+-inline bool g_tau_set = false;
+-inline float g_tau = 0.0f;
+-inline double g_fwk_mul = 1.0;
++PSLIM_KNOB(int, g_fx_ka, 1000);
++PSLIM_KNOB(bool, g_tau_set, false);
++PSLIM_KNOB(float, g_tau, 0.0f);
++PSLIM_KNOB(double, g_fwk_mul, 1.0);
+@@ -81 +87 @@
+-inline int g_match_age = 0;
++PSLIM_KNOB(int, g_match_age, 0);
+@@ -87,2 +93,2 @@
+-inline bool g_wl_on = false;
+-inline float g_wl_kappa = 0.0f;
++PSLIM_KNOB(bool, g_wl_on, false);
++PSLIM_KNOB(float, g_wl_kappa, 0.0f);
+@@ -93,2 +99,2 @@
+-inline bool g_wl_text = false;
+-inline bool g_wl_live = true;
++PSLIM_KNOB(bool, g_wl_text, false);
++constexpr bool g_wl_live = true;
+@@ -98 +104 @@
+-inline int g_fx_lazy = 0, g_fx_ticks = 0;
++constexpr int g_fx_lazy = 0, g_fx_ticks = 0;
+@@ -118,2 +124,2 @@
+-inline const char* g_semdump = nullptr;
+-inline long long g_sd_from = 13020000, g_sd_to = 37600000;
++PSLIM_KNOB(const char*, g_semdump, nullptr);
++constexpr long long g_sd_from = 13020000, g_sd_to = 37600000;
+@@ -123,2 +129,2 @@
+-inline int g_fw_first = 12;
+-inline int g_fw_ticks = 0;
++PSLIM_KNOB(int, g_fw_first, kEntryFwFirst);
++PSLIM_KNOB(int, g_fw_ticks, 0);
+@@ -141,2 +147,2 @@
+-inline const char* g_matchdump = nullptr;
+-inline bool g_md_arm = false;     // armed by the runner before a stream byte's bits; fxcm and Predict capture once
++PSLIM_KNOB(const char*, g_matchdump, nullptr);
++constexpr bool g_md_arm = false;     // armed by the runner before a stream byte's bits; fxcm and Predict capture once
+@@ -144 +150 @@
+-inline const char* g_bytecost_path = nullptr;
++PSLIM_KNOB(const char*, g_bytecost_path, nullptr);
+@@ -147,2 +153,2 @@
+-inline int g_sem_kcen0 = 0;
+-inline uint32_t g_sem_kcen = 0;     // 0 = semantic_cache::kCen
++PSLIM_KNOB(int, g_sem_kcen0, 0);
++PSLIM_KNOB(uint32_t, g_sem_kcen, 0);     // 0 = semantic_cache::kCen
+@@ -157,3 +163,3 @@
+-inline int g_semtop = 0;
+-inline int g_st_lv = 3;                  // class levels besides level 0 (release: the 3 similarity classes)
+-inline int g_st_s1 = 48, g_st_s3 = 512;  // cells per bit position of stages 1 / 3
++PSLIM_KNOB(int, g_semtop, 0);
++PSLIM_KNOB(int, g_st_lv, 3);                  // class levels besides level 0 (release: the 3 similarity classes)
++constexpr int g_st_s1 = 48, g_st_s3 = 512;  // cells per bit position of stages 1 / 3
+@@ -178 +184 @@
+-inline int g_adm = 0;
++PSLIM_KNOB(int, g_adm, 0);
+@@ -185,2 +191,2 @@
+-inline bool g_tauc_set = false;
+-inline float g_tauc = 0.0f;
++PSLIM_KNOB(bool, g_tauc_set, false);
++PSLIM_KNOB(float, g_tauc, 0.0f);
+@@ -194,2 +200,2 @@
+-inline int g_semin = 0;
+-inline bool g_semx = false;   // CMX_SEMTOP or CMX_SEMIN: the end stage takes the research tail (predictor.cpp)
++constexpr int g_semin = 0;
++constexpr bool g_semx = false;   // CMX_SEMTOP or CMX_SEMIN: the end stage takes the research tail (predictor.cpp)
+@@ -199 +205 @@
+-inline int g_semin_st = 0;
++PSLIM_KNOB(int, g_semin_st, 0);
+@@ -221,2 +227,2 @@
+-inline int g_semkey2 = 0;                   // CMX_SEMKEY2 as given (CMXCFG)
+-inline int g_nsk = 0;                       // extra caches (0 = release)
++PSLIM_KNOB(int, g_semkey2, 0);                   // CMX_SEMKEY2 as given (CMXCFG)
++PSLIM_KNOB(int, g_nsk, kEntrySkN);                       // extra caches (0 = release)
+@@ -227 +233 @@
+-inline int g_sk2_use = 3;
++PSLIM_KNOB(int, g_sk2_use, kEntrySk2Use);
+@@ -232 +238 @@
+-inline int g_semtel = 0;
++PSLIM_KNOB(int, g_semtel, 0);
+@@ -248 +254 @@
+-inline int g_fxls = 0;
++PSLIM_KNOB(int, g_fxls, 0);
+@@ -257 +263 @@
+-inline int g_fwoff = 0;
++PSLIM_KNOB(int, g_fwoff, 0);
+@@ -263 +269 @@
+-inline int g_cm_ticks = 0;
++PSLIM_KNOB(int, g_cm_ticks, 0);
+@@ -303 +309 @@
+-inline bool g_fxrec = false;              // fxcm records its sites (CMX_CM_TICKS=2 or CMX_VALTEL)
++PSLIM_KNOB(bool, g_fxrec, false);              // fxcm records its sites (CMX_CM_TICKS=2 or CMX_VALTEL)
+@@ -309,2 +315,2 @@
+-inline int g_valtel = 0;
+-inline const char* g_valtel_groups = nullptr;
++PSLIM_KNOB(int, g_valtel, 0);
++PSLIM_KNOB(const char*, g_valtel_groups, nullptr);
+@@ -336 +342 @@
+-inline bool g_hook = false;
++PSLIM_KNOB(bool, g_hook, false);
+@@ -367,167 +373,2 @@
+-inline void Read() {
+-  g_log_every = Env("CMX_LOG_EVERY");
+-  g_stop_at = Env("CMX_STOP_AT");
+-  g_bytecost = (int)Env("CMX_BYTECOST");
+-  g_tfoff = (int)Env("CMX_TFOFF");
+-  g_semoff = (int)Env("CMX_SEMCACHE_OFF");
+-  g_at_n = EnvList("CMX_AT", g_at);
+-  g_pages_n = EnvList("CMX_PAGES", g_pages);
+-  if (g_log_every < 0) g_log_every = 0;
+-  if (g_stop_at < 0) g_stop_at = 0;
+-  g_mixrow = (int)Env("CMX_MIXROW");
+-  if (g_mixrow < 0 || g_mixrow > 3) g_mixrow = 0;
+-  if (g_mixrow == 3) g_mix_limit = 65536;
+-  g_mixtel = (int)Env("CMX_MIXTEL");
+-  g_rowdecay = (int)Env("CMX_ROWDECAY");
+-  g_sem_kcen0 = (int)Env("CMX_SEM_KCEN0");
+-  g_sem_kcen = (uint32_t)Env("CMX_SEM_KCEN");
+-  if (getenv("CMX_FX_DECCODE")) g_fx_deccode = (unsigned long long)Env("CMX_FX_DECCODE");
+-  if (getenv("CMX_FX_VERB")) g_fx_verb = (unsigned long long)Env("CMX_FX_VERB");
+-  g_fx_apm_off = (unsigned long long)Env("CMX_FX_APM_OFF");
+-  g_skip0 = (float)(EnvD("CMX_MIXSKIP_L0", 0.0) / 4096.0);
+-  g_skip1 = (float)(EnvD("CMX_MIXSKIP_L1", 0.0) / 4096.0);
+-  g_skip_on = g_skip0 > 0.0f || g_skip1 > 0.0f;
+-  g_skip_from = Env("CMX_MIXSKIP_TEXT") ? 2 : 0;
+-  g_z3_mul = (float)EnvD("CMX_Z3LR", 1.0);
+-  g_zvar = (int)Env("CMX_ZVAR");
+-  g_semtel = (int)Env("CMX_SEMTEL");
+-  g_semtop = (int)Env("CMX_SEMTOP");
+-  if (g_semtop < 0 || g_semtop > 3) g_semtop = 0;
+-  if (g_semtop) {
+-    g_st_lv = SemTopLevels(g_semtop);
+-    g_st_s1 = (g_st_lv + 1) * 12;    // (levels incl. 0) x agreement x word start x age class
+-    g_st_s3 = (g_st_lv + 1) * 128;   // (levels incl. 0) x agreement x previous-byte class x run class
+-  }
+-  g_adm = (int)Env("CMX_ADEPTH_MODE");
+-  if (g_adm < 0 || g_adm > 2) g_adm = 0;
+-  if (getenv("CMX_ADEPTH_TAU_CODE")) { g_tauc_set = true; g_tauc = (float)EnvD("CMX_ADEPTH_TAU_CODE", 7.0); }
+-  g_semin = (int)Env("CMX_SEMIN");
+-  if (g_semin < 0 || g_semin > 3) g_semin = 0;
+-  g_semx = g_semtop != 0 || g_semin != 0;
+-  g_semin_st = (g_semin && Env("CMX_SEMIN_SELFTEST")) ? 1 : 0;
+-  g_semkey2 = (int)Env("CMX_SEMKEY2");
+-  if (getenv("CMX_SEMKEY2_USE")) g_sk2_use = (int)Env("CMX_SEMKEY2_USE");
+-  if (g_semkey2 < 0 || g_semkey2 > 15 || g_sk2_use < 0 || g_sk2_use > 3) {
+-    fprintf(stderr, "CMX_SEMKEY2=%d / CMX_SEMKEY2_USE=%d: a layer 1..15 (0 = release) and a mask 0..3\n", g_semkey2,
+-            g_sk2_use);
+-    exit(2);
+-  }
+-  {   // CMX_SEMKEYS=L1,L2,...: strict list of decimal layers 1..15 or R, at most kSkMax ("0" or empty = release)
+-    const char* v = getenv("CMX_SEMKEYS");
+-    int n = 0;
+-    bool bad = false;
+-    if (v && *v && strcmp(v, "0") != 0) {
+-      const char* q = v;
+-      while (!bad) {
+-        const char* e = nullptr;
+-        long x = 0;
+-        if (*q == 'R') {
+-          x = kSkRel;
+-          e = q + 1;
+-        } else {
+-          if (*q < '0' || *q > '9') { bad = true; break; }
+-          char* ee = nullptr;
+-          x = strtol(q, &ee, 10);
+-          e = ee;
+-          if (x < 1 || x > 15) { bad = true; break; }
+-        }
+-        if (n >= kSkMax) { bad = true; break; }
+-        g_sk_layer[n++] = (int)x;
+-        if (*e == 0) break;
+-        if (*e != ',') { bad = true; break; }
+-        q = e + 1;
+-      }
+-      if (!bad && g_semkey2 != 0) {
+-        fprintf(stderr, "CMX_SEMKEY2=%d and CMX_SEMKEYS=%s: set one of them (CMX_SEMKEY2=L is CMX_SEMKEYS=L)\n",
+-                g_semkey2, v);
+-        exit(2);
+-      }
+-    } else if (g_semkey2 != 0) {
+-      g_sk_layer[n++] = g_semkey2;   // the alias: one extra cache
+-    }
+-    if (bad) {
+-      fprintf(stderr, "CMX_SEMKEYS=%s: a comma-separated list of 1..%d elements, each a layer 1..15 or R (the release "
+-              "key) (\"0\" or empty = release)\n", v, kSkMax);
+-      exit(2);
+-    }
+-    g_nsk = n;
+-    g_sk_lmask = 0;
+-    int w = 0;
+-    for (int k = 0; k < n; ++k) {
+-      if (g_sk_layer[k] == kSkRel) snprintf(g_sk_name[k], sizeof(g_sk_name[k]), "R");
+-      else {
+-        g_sk_lmask |= 1u << g_sk_layer[k];
+-        snprintf(g_sk_name[k], sizeof(g_sk_name[k]), "%d", g_sk_layer[k]);
+-      }
+-      w += snprintf(g_sk_list + w, sizeof(g_sk_list) - (size_t)w, k ? ",%s" : "%s", g_sk_name[k]);
+-    }
+-  }
+-  g_sk2_mix = g_nsk != 0 && (g_sk2_use & 1) != 0;
+-  g_sk2_end = g_nsk != 0 && (g_sk2_use & 2) != 0;
+-  if (getenv("BITL_SEQ")) g_bitl_seq = Env("BITL_SEQ");
+-  if (getenv("CMX_FX_KA")) g_fx_ka = (int)Env("CMX_FX_KA");
+-  if (g_fx_ka <= 0) g_fx_ka = 1000;
+-  if (getenv("CMX_ADEPTH_TAU")) { g_tau_set = true; g_tau = (float)EnvD("CMX_ADEPTH_TAU", 7.0); }
+-  g_fwk_mul = EnvD("CMX_FWK_MUL", 1.0);
+-  g_match_age = (int)Env("CMX_MATCH_AGE");
+-  if (getenv("CMX_WL_MIXGRAD")) { g_wl_on = true; g_wl_kappa = (float)EnvD("CMX_WL_MIXGRAD", 0.0); }
+-  g_wl_text = Env("CMX_WL_TEXT") != 0;
+-  if (g_wl_text) g_wl_live = false;   // set at census_end (runner.cpp AfterByte)
+-  g_fx_lazy = (int)Env("CMX_FX_LAZY");
+-  if (getenv("CMX_FW_BLOCKS")) g_fw_first = (int)Env("CMX_FW_BLOCKS");
+-  if (g_fw_first < 4 || g_fw_first > 12) g_fw_first = 12;
+-  g_fw_ticks = (int)Env("CMX_FW_TICKS");
+-  g_matchdump = getenv("CMX_MATCHDUMP");
+-  if (g_matchdump && !*g_matchdump) g_matchdump = nullptr;
+-  g_bytecost_path = getenv("CMX_BYTECOST_PATH");
+-  g_semdump = getenv("CMX_SEMDUMP");
+-  if (g_semdump && !*g_semdump) g_semdump = nullptr;
+-  if (getenv("CMX_SEMDUMP_FROM")) g_sd_from = Env("CMX_SEMDUMP_FROM");
+-  if (getenv("CMX_SEMDUMP_TO")) g_sd_to = Env("CMX_SEMDUMP_TO");
+-  g_fx_ticks = (int)Env("CMX_FX_TICKS");
+-  g_fxls = (int)Env("CMX_FXLS");
+-  g_fwoff = (int)Env("CMX_FWOFF");
+-  g_cm_ticks = (int)Env("CMX_CM_TICKS");
+-  g_valtel = (int)Env("CMX_VALTEL");
+-  g_valtel_groups = getenv("CMX_VALTEL_GROUPS");
+-  if (g_valtel_groups && !*g_valtel_groups) g_valtel_groups = nullptr;
+-  if (g_fxls < 0 || g_fxls > 1 || g_fwoff < 0 || g_fwoff > 1 || g_cm_ticks < 0 || g_cm_ticks > 2 || g_valtel < 0) {
+-    fprintf(stderr, "CMX_FXLS=%d / CMX_FWOFF=%d (0 or 1), CMX_CM_TICKS=%d (0..2), CMX_VALTEL=%d (>= 0)\n", g_fxls, g_fwoff,
+-            g_cm_ticks, g_valtel);
+-    exit(2);
+-  }
+-  if (g_valtel_groups && !g_valtel) {
+-    fprintf(stderr, "CMX_VALTEL_GROUPS needs CMX_VALTEL\n");
+-    exit(2);
+-  }
+-  g_fxrec = g_cm_ticks >= 2 || g_valtel > 0;
+-  if (g_cm_ticks) CkCalibrate();
+-  if (g_bitl_seq < 0) g_bitl_seq = 1024;
+-  g_hook = Observe() || g_mixrow == 1 || g_mixrow == 2 || g_z3_mul != 1.0f || g_mixtel || g_semtel || g_skip_on ||
+-           g_sem_kcen0 || g_wl_text || g_semtop || g_adm || g_tauc_set || g_semin || g_nsk ||
+-           g_semdump != nullptr || g_matchdump != nullptr || g_fxls || g_cm_ticks || g_valtel;
+-  if (Observe() || g_tfoff || g_semoff || g_mixrow || g_mixtel || g_fx_deccode != 448131719ULL ||
+-      g_fx_verb != 451531986ULL || g_fx_apm_off || g_skip_on || g_z3_mul != 1.0f || g_zvar || g_semtel ||
+-      g_bitl_seq != 1024 || g_fx_ka != 1000 || g_tau_set || g_fwk_mul != 1.0 || g_match_age || g_wl_on ||
+-      g_fx_lazy || g_fx_ticks || g_semdump || g_fw_first != 12 || g_fw_ticks || g_matchdump || g_rowdecay ||
+-      g_sem_kcen0 || g_sem_kcen || g_wl_text || g_semtop || g_adm || g_tauc_set || g_semin || g_nsk || g_fxls ||
+-      g_fwoff || g_cm_ticks || g_valtel) {
+-    fprintf(stderr, "CMXCFG log_every=%lld stop_at=%lld bytecost=%d tfoff=%d semcache_off=%d at=%d pages=%d"
+-            " mixrow=%d limit=%llu mixtel=%d fx_deccode=%llu fx_verb=%llu fx_apm_off=%llu skip0=%.9g skip1=%.9g"
+-            " z3lr=%.9g zvar=%d semtel=%d bitl_seq=%lld fx_ka=%d tau=%s%.9g fwk_mul=%.9g match_age=%d"
+-            " wl_mixgrad=%s%.9g fx_lazy=%d fx_ticks=%d skip_from_region=%d semdump=%s[%lld,%lld) fw_first_block=%d"
+-            " fw_ticks=%d matchdump=%s bytecost_path=%s rowdecay=%d sem_kcen0=%d sem_kcen=%u wl_text=%d"
+-            " semtop=%d semtop_levels=%d semtop_cells=%d/%d adepth_mode=%d tau_code=%s%.9g semin=%d"
+-            " semin_selftest=%d semkey2=%d semkey2_use=%d semkeys=%s fxls=%d fwoff=%d cm_ticks=%d valtel=%d valtel_groups=%s\n",
+-            g_log_every, g_stop_at, g_bytecost, g_tfoff, g_semoff, g_at_n, g_pages_n, g_mixrow, g_mix_limit, g_mixtel,
+-            g_fx_deccode, g_fx_verb, g_fx_apm_off, (double)g_skip0, (double)g_skip1, (double)g_z3_mul, g_zvar,
+-            g_semtel, g_bitl_seq, g_fx_ka, g_tau_set ? "" : "release:", (double)g_tau, g_fwk_mul, g_match_age,
+-            g_wl_on ? "" : "off:", (double)g_wl_kappa, g_fx_lazy, g_fx_ticks, g_skip_from,
+-            g_semdump ? g_semdump : "-", g_sd_from, g_sd_to, g_fw_first, g_fw_ticks, g_matchdump ? g_matchdump : "-",
+-            g_bytecost_path ? g_bytecost_path : "-", g_rowdecay, g_sem_kcen0, (unsigned)g_sem_kcen, (int)g_wl_text,
+-            g_semtop, g_st_lv, g_st_s1, g_st_s3, g_adm, g_tauc_set ? (g_adm ? "ignored:" : "") : "off:",
+-            (double)g_tauc, g_semin, g_semin_st, g_semkey2, g_sk2_use, g_sk_list, g_fxls, g_fwoff, g_cm_ticks, g_valtel,
+-            g_valtel_groups ? g_valtel_groups : "-");
+-    fflush(stderr);
+-  }
+-}
++inline void Read() {}
++
+@@ -543 +383,0 @@
+-constexpr int kEntrySkN = 2;                       // CMX_SEMKEYS=R,12
+@@ -545,3 +384,0 @@
+-constexpr int kEntrySk2Use = 3;                    // CMX_SEMKEY2_USE: 1 layer-0 input + end-mixer column, 2 end stages
+-constexpr int kEntryFwFirst = 4;                   // CMX_FW_BLOCKS=4
+-constexpr long long kEntryBitlSeq = 0;             // BITL_SEQ=0
+@@ -550 +386,0 @@
+-  g_nsk = kEntrySkN;
+@@ -564,2 +399,0 @@
+-  g_semkey2 = 0;
+-  g_sk2_use = kEntrySk2Use;
+@@ -568,2 +401,0 @@
+-  g_fw_first = kEntryFwFirst;
+-  g_bitl_seq = kEntryBitlSeq;
+@@ -571,38 +402,0 @@
+-  g_tfoff = 0;
+-  g_semoff = 0;
+-  g_mixrow = 0;
+-  g_mix_limit = 10000;
+-  g_rowdecay = 0;
+-  g_sem_kcen0 = 0;
+-  g_sem_kcen = 0;
+-  g_fx_deccode = 448131719ULL;
+-  g_fx_verb = 451531986ULL;
+-  g_fx_apm_off = 0;
+-  g_skip0 = g_skip1 = 0.0f;
+-  g_skip_on = false;
+-  g_skip_from = 0;
+-  g_z3_mul = 1.0f;
+-  g_z3_on = false;
+-  g_zvar = 0;
+-  g_semtop = 0;
+-  g_st_lv = 3;
+-  g_st_s1 = 48;
+-  g_st_s3 = 512;
+-  g_adm = 0;
+-  g_tauc_set = false;
+-  g_tauc = 0.0f;
+-  g_semin = 0;
+-  g_semx = false;
+-  g_semin_st = 0;
+-  g_fx_ka = 1000;
+-  g_tau_set = false;
+-  g_tau = 0.0f;
+-  g_fwk_mul = 1.0;
+-  g_match_age = 0;
+-  g_wl_on = false;
+-  g_wl_kappa = 0.0f;
+-  g_wl_text = false;
+-  g_wl_live = true;
+-  g_fx_lazy = 0;
+-  g_fxls = 0;
+-  g_fwoff = 0;
+@@ -610,10 +403,0 @@
+-  g_pages_n = 0;
+-  g_mixtel = 0;
+-  g_fx_ticks = 0;
+-  g_fw_ticks = 0;
+-  g_cm_ticks = 0;
+-  g_valtel = 0;
+-  g_valtel_groups = nullptr;
+-  g_fxrec = false;
+-  g_semdump = nullptr;
+-  g_matchdump = nullptr;
+@@ -622 +406 @@
+-  g_hook = Observe() || g_semtel != 0;
++  (void)Observe() || g_semtel != 0;
+@@ -630,7 +413,0 @@
+-  g_log_every = 0;
+-  g_stop_at = 0;
+-  g_bytecost = 0;
+-  g_bytecost_path = nullptr;
+-  g_at_n = 0;
+-  g_semtel = 0;
+-  g_hook = false;
+diff -rN '--unified=0' a/src/predictor.cpp b/src/predictor.cpp
+--- a/src/predictor.cpp	2026-12-01 09:36:42.247239016 -0700
++++ b/src/predictor.cpp	2026-12-01 09:36:42.319236209 -0700
+@@ -525 +524,0 @@
+-    cmx_meas::g_md_arm = false;
+@@ -798,2 +796,0 @@
+-  cmx_meas::g_z3_on = false;   // research CMX_Z3LR: the census LR window ends with the block
+-  ++cmx_meas::g_rd_epoch;      // research CMX_ROWDECAY: every row clock restarts with the mixers' steps
+@@ -1815,109 +1811,0 @@
+-  semantic_cache::State& s = sem_;
+-  const int mode0 = cmx_meas::g_semin;
+-  int fails = 0, checks = 0;
+-  auto chk = [&](bool ok, const char* what, double got, double want) {
+-    ++checks;
+-    if (!ok) ++fails;
+-    fprintf(stderr, "CMXTEL semin selftest %s %s got=%.17g want=%.17g\n", ok ? "ok" : "FAIL", what, got, want);
+-  };
+-  s.nn = 1;
+-  s.nfr = 0;
+-  s.rx = 1.5;
+-  s.rc = 0.8;
+-  s.agr = 1;
+-  s.ws = 1;
+-  s.gcl = 2;
+-  s.ecl = 37;
+-  s.cls = 2;
+-  s.pb = 'e';
+-  cmx_tsh_ = 0.6;
+-  s.uo1[0] = s.ws * 3 + s.gcl;
+-  s.uo1[1] = (s.cls * 2 + s.agr) * 6 + s.ws * 3 + s.gcl;
+-  s.uo3[0] = s.ecl;
+-  s.uo3[1] = (s.cls * 2 + s.agr) * 64 + s.ecl;
+-  const uint32_t p32 = 2147483648u;
+-  const int k = 31 - __builtin_clz(manager_.bit_context_ | 1u);
+-  const int c1 = k * cmx_meas::g_st_s1 + s.uo1[1], c2 = k * 256 + s.pb, c3 = k * cmx_meas::g_st_s3 + s.uo3[1];
+-  const double x1 = 0.6 * 1.5, x2 = 1.5;
+-  // 1. zero extra weights: the research tail gives the release tail's stage outputs (same rows, same 20 inputs)
+-  cmx_meas::g_semx = false;
+-  cmx_meas::g_semin = 0;
+-  const uint32_t pr = SemUtCorrect(p32);
+-  const double r0 = s.uz[0], r1 = s.uz[1], r2 = s.uz[2];
+-  cmx_meas::g_semx = true;
+-  cmx_meas::g_semin = 1;
+-  const uint32_t pt = SemUtCorrect(p32);
+-  const double d0 = fabs(s.uz[0] - r0) + fabs(s.uz[1] - r1) + fabs(s.uz[2] - r2);
+-  chk(d0 < 1e-12, d0 == 0.0 ? "zero_weights_eq_release(exact)" : "zero_weights_eq_release(ulp)", s.uz[0], r0);
+-  chk(pt == pr || (pt > pr ? pt - pr : pr - pt) <= 1u, "zero_weights_p32", (double)pt, (double)pr);
+-  chk(s.uc[0] == c1 && s.uc[1] == c2 && s.uc[2] == c3 && s.cell == k, "cells", (double)s.uc[0], (double)c1);
+-  // 2. the inputs: x1 = t * f[1], x2 = agree * f[1]; 0 on disagreement (x2) and without a consistent neighbour
+-  chk(cmx_si_x_[0] == x1, "x1_share_times_logodds", cmx_si_x_[0], x1);
+-  chk(cmx_si_x_[1] == x2, "x2_agree_times_logodds", cmx_si_x_[1], x2);
+-  s.agr = 0;
+-  SemUtCorrect(p32);
+-  chk(cmx_si_x_[1] == 0.0 && cmx_si_x_[0] == x1, "x2_zero_on_disagreement", cmx_si_x_[1], 0.0);
+-  s.agr = 1;
+-  s.rx = 0.0;
+-  SemUtCorrect(p32);
+-  chk(cmx_si_x_[0] == 0.0 && cmx_si_x_[1] == 0.0, "x_zero_without_consistent_neighbour", cmx_si_x_[0], 0.0);
+-  s.rx = 1.5;
+-  // 3. mode 1: the stage-1 extra weights move z1 by v . x, stages 2 and 3 untouched (their extra weights ignored)
+-  double* v1 = cmx_si_w_ + (size_t)c1 * 2;
+-  double* v2 = cmx_si_w_ + (cmx_si_o2_ + (size_t)c2) * 2;
+-  double* v3 = cmx_si_w_ + (cmx_si_o3_ + (size_t)c3) * 2;
+-  v1[0] = 0.5; v1[1] = -0.25; v2[0] = 0.125; v2[1] = 0.0; v3[0] = 0.0; v3[1] = 0.0625;
+-  SemUtCorrect(p32);
+-  chk(fabs(s.uz[0] - (r0 + 0.5 * x1 - 0.25 * x2)) < 1e-12, "mode1_stage1_z", s.uz[0], r0 + 0.5 * x1 - 0.25 * x2);
+-  chk(s.uz[1] == r1 && s.uz[2] == r2, "mode1_stages2_3_unchanged", s.uz[1] + s.uz[2], r1 + r2);
+-  // 4. mode 3: all three stages
+-  cmx_meas::g_semin = 3;
+-  SemUtCorrect(p32);
+-  chk(fabs(s.uz[0] - (r0 + 0.5 * x1 - 0.25 * x2)) < 1e-12, "mode3_stage1_z", s.uz[0], r0 + 0.5 * x1 - 0.25 * x2);
+-  chk(fabs(s.uz[1] - (r1 + 0.125 * x1)) < 1e-12, "mode3_stage2_z", s.uz[1], r1 + 0.125 * x1);
+-  chk(fabs(s.uz[2] - (r2 + 0.0625 * x2)) < 1e-12, "mode3_stage3_z", s.uz[2], r2 + 0.0625 * x2);
+-  // 5. learning: from zero weights and sums, each extra weight takes SemUtStep on its stage's error (bit 1)
+-  v1[0] = v1[1] = v2[0] = v2[1] = v3[0] = v3[1] = 0.0;
+-  SemUtCorrect(p32);
+-  const double z[3] = {s.uz[0], s.uz[1], s.uz[2]};
+-  SemUtLearn(1);
+-  const double lr = (double)semantic_cache::kLrE6 * 1e-6;
+-  const double* vv[3] = {v1, v2, v3};
+-  const char* nm[3][2] = {{"learn_stage1_x1", "learn_stage1_x2"}, {"learn_stage2_x1", "learn_stage2_x2"},
+-                          {"learn_stage3_x1", "learn_stage3_x2"}};
+-  for (int st = 0; st < 3; ++st)
+-    for (int j = 0; j < 2; ++j) {
+-      const double err = 1.0 / (1.0 + exp(-z[st])) - 1.0;
+-      const double g = err * (j ? x2 : x1);
+-      const double want = -lr * g / (sqrt(g * g) + 1e-6);
+-      chk(fabs(vv[st][j] - want) <= 1e-12 * fabs(want) + 1e-18, nm[st][j], vv[st][j], want);
+-    }
+-  chk(s.cell == -1, "learn_cell_reset", (double)s.cell, -1.0);
+-  // 6. CMX_SEMIN=2: a 26-column layer-1 row, columns 24 / 25 = t * c and agree * c of the cache column c, zero
+-  // without a vote, zero weights in both final mixers
+-  if (mode0 == 2) {
+-    chk(layers_[1].Inputs().size() == 26 && cmx_si_col_ == 24, "final_mixer_width_26_cols_24_25",
+-        (double)layers_[1].Inputs().size(), 26.0);
+-    sem_index_ = (unsigned int)layers_[0].Inputs().size() - 1;   // SemSetInput's index (the last layer-0 input)
+-    layers_[0].SetStretchedInput(sem_index_, 2.0f);
+-    cmx_tsh_ = 0.75;
+-    s.nn = 1;
+-    s.agr = 1;
+-    CmxSemInCols();
+-    chk(layers_[1].Inputs()[24] == 1.5f, "col24_share_times_c", layers_[1].Inputs()[24], 1.5);
+-    chk(layers_[1].Inputs()[25] == 2.0f, "col25_agree_times_c", layers_[1].Inputs()[25], 2.0);
+-    s.agr = 0;
+-    CmxSemInCols();
+-    chk(layers_[1].Inputs()[25] == 0.0f, "col25_zero_on_disagreement", layers_[1].Inputs()[25], 0.0);
+-    s.nn = 0;
+-    CmxSemInCols();
+-    chk(layers_[1].Inputs()[24] == 0.0f && layers_[1].Inputs()[25] == 0.0f, "cols_zero_without_vote",
+-        layers_[1].Inputs()[24], 0.0);
+-    const mixw_t* wz = mixer_1_[0].E2EWRow();
+-    const mixw_t* wa = mixer_1_[mix_select::kIa].E2EWRow();
+-    chk(wz[24] == 0.0f && wz[25] == 0.0f && wa[24] == 0.0f && wa[25] == 0.0f, "final_mixer_weights_start_zero",
+-        (double)(fabsf(wz[24]) + fabsf(wz[25]) + fabsf(wa[24]) + fabsf(wa[25])), 0.0);
+-  }
+-  fprintf(stderr, "CMXTEL semin selftest done mode=%d checks=%d failures=%d\n", mode0, checks, fails);
+-  fflush(stderr);
+-  std::_Exit(fails ? 3 : 0);
+diff -rN '--unified=0' a/src/runner.cpp b/src/runner.cpp
+--- a/src/runner.cpp	2026-12-01 09:36:42.247239016 -0700
++++ b/src/runner.cpp	2026-12-01 09:36:42.319236209 -0700
+@@ -769 +768,0 @@
+-  g_md_arm = true;
+@@ -856 +854,0 @@
+-      if (g_z3_mul != 1.0f) g_z3_on = true;   // CMX_Z3LR: from the first byte of the census line to its end
+@@ -861 +858,0 @@
+-      if (g_wl_text) g_wl_live = true;   // research CMX_WL_TEXT: the kappa term from text_start_begin on
